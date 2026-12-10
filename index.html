@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Time Traveler’s Challenge: The Future Perfect & The Future Perfect Continuous</title>
+<title>Time Traveler's Challenge: The Future Perfect & The Future Perfect Continuous</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
   :root { --bg: #f0f4f8; --card: #ffffff; --primary: #4a90e2; --accent: #ff6b6b; --text: #2c3e50; }
@@ -13,13 +13,11 @@
   h1 { text-align: center; color: var(--primary); margin-bottom: 5px; font-size: 1.8rem; }
   h2 { font-size: 1.1rem; color: #7f8c8d; text-align: center; margin-bottom: 20px; }
   
-  /* Registration */
   .form-group { margin-bottom: 15px; }
   input { width: 100%; padding: 12px; border: 2px solid #dfe6e9; border-radius: 10px; font-size: 16px; box-sizing: border-box; }
   button { width: 100%; padding: 14px; background: var(--primary); color: white; border: none; border-radius: 10px; font-size: 18px; font-weight: 700; cursor: pointer; transition: 0.2s; }
   button:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(74,144,226,0.3); }
   
-  /* Game UI */
   .level-badge { background: var(--accent); color: white; padding: 5px 15px; border-radius: 20px; font-size: 0.9rem; font-weight: bold; display: inline-block; margin-bottom: 10px; }
   .task-card { background: #eef2f7; padding: 20px; border-radius: 15px; text-align: center; margin: 20px 0; border: 2px dashed #cbd5e0; }
   .task-image { width: 100%; max-height: 250px; object-fit: cover; border-radius: 12px; margin-bottom: 15px; border: 3px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
@@ -27,7 +25,6 @@
   
   .timer-box { font-size: 2.5rem; font-weight: 900; text-align: center; color: var(--accent); margin: 15px 0; }
   
-  /* Recording Controls */
   .controls { display: flex; gap: 10px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
   .btn-rec { background: #ff6b6b; width: auto; padding: 12px 30px; }
   .btn-stop { background: #2d3436; width: auto; padding: 12px 30px; display: none; }
@@ -42,9 +39,8 @@
 <body>
 
 <div class="container">
-  <!-- REGISTRATION -->
   <div id="screen-reg">
-    <h1>⏳ Time Traveler’s Challenge</h1>
+    <h1>⏳ Time Traveler's Challenge</h1>
     <h2>The Future Perfect & The Future Perfect Continuous</h2>
     <div class="form-group"><input id="ln" placeholder="Last Name"></div>
     <div class="form-group"><input id="fn" placeholder="First Name"></div>
@@ -52,7 +48,6 @@
     <button onclick="startGame()">Start Journey 🚀</button>
   </div>
 
-  <!-- GAMEPLAY -->
   <div id="screen-game" class="hidden">
     <div style="text-align:center"><span class="level-badge" id="lvl-badge">Level 1</span></div>
     
@@ -76,7 +71,6 @@
     <div class="status" id="status-msg"></div>
   </div>
 
-  <!-- END SCREEN -->
   <div id="screen-end" class="hidden">
     <h1>🏆 Mission Accomplished!</h1>
     <p style="text-align:center; font-size: 1.1rem;">All your audio answers have been successfully saved to the teacher's drive.</p>
@@ -86,10 +80,8 @@
 </div>
 
 <script>
-// ✅ ВАШ URL УЖЕ ВСТАВЛЕН СЮДА
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxL3h9I6bvwha9YmL5LwCa-9Mp8knCpCDAgXdIqBBk8586CQEsCJAkr-KkHn1HF9h1oaw/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwzMY3UWmSyKXKftpaFKCBY2A2aanihrjeeZT_Chl8e69UAhMMwb9Yn1I3wcpB7fvzSYA/exec";
 
-// --- DATA ---
 const levels = [
   {
     id: 1, name: "Easy: Word Cards", time: 15, type: "word",
@@ -141,7 +133,6 @@ const levels = [
   }
 ];
 
-// --- STATE ---
 let S = { user:{}, lvlIdx:0, itemIdx:0, recorder:null, chunks:[], blob:null, timerId:null };
 
 function startGame() {
@@ -168,7 +159,6 @@ function loadTask() {
   document.getElementById('task-content').innerText = item.text;
   document.getElementById('task-hint').innerText = item.hint || "";
   
-  // Handle image display
   const imgContainer = document.getElementById('task-image-container');
   const taskImg = document.getElementById('task-img');
   if (item.image) {
@@ -207,7 +197,6 @@ function startTimer(sec) {
   }, 1000);
 }
 
-// --- RECORDING ---
 async function startRecording() {
   S.chunks = [];
   try {
@@ -243,6 +232,7 @@ async function nextTask() {
   
   const btn = document.getElementById('btn-next');
   btn.disabled = true; btn.innerText = "Saving...";
+  document.getElementById('status-msg').innerText = "⏳ Uploading to Google Drive...";
   
   if(S.blob) {
     const reader = new FileReader();
@@ -256,15 +246,26 @@ async function nextTask() {
       };
       
       try {
-        await fetch(SCRIPT_URL, { method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
-      } catch(e) { console.error("Upload error:", e); }
+        const response = await fetch(SCRIPT_URL, { 
+          method:'POST', 
+          mode:'no-cors', 
+          headers:{'Content-Type':'application/json'}, 
+          body:JSON.stringify(payload) 
+        });
+        document.getElementById('status-msg').innerText = "✅ File uploaded successfully!";
+      } catch(e) { 
+        console.error("Upload error:", e); 
+        document.getElementById('status-msg').innerText = "❌ Upload failed. Try again.";
+      }
       
       S.itemIdx++;
       btn.disabled = false; btn.innerText = "Next ➡️";
-      loadTask();
+      setTimeout(() => loadTask(), 1500);
     };
   } else {
-    S.itemIdx++; loadTask();
+    S.itemIdx++; 
+    btn.disabled = false; btn.innerText = "Next ➡️";
+    loadTask();
   }
 }
 
